@@ -1,187 +1,354 @@
+<div align="center">
+
+```
+██╗   ██╗███████╗███╗   ██╗██████╗  ██████╗ ██████╗ ██████╗ ██╗██████╗  ██████╗ ███████╗
+██║   ██║██╔════╝████╗  ██║██╔══██╗██╔═══██╗██╔══██╗██╔══██╗██║██╔══██╗██╔════╝ ██╔════╝
+██║   ██║█████╗  ██╔██╗ ██║██║  ██║██║   ██║██████╔╝██████╔╝██║██║  ██║██║  ███╗█████╗  
+╚██╗ ██╔╝██╔══╝  ██║╚██╗██║██║  ██║██║   ██║██╔══██╗██╔══██╗██║██║  ██║██║   ██║██╔══╝  
+ ╚████╔╝ ███████╗██║ ╚████║██████╔╝╚██████╔╝██║  ██║██████╔╝██║██████╔╝╚██████╔╝███████╗
+  ╚═══╝  ╚══════╝╚═╝  ╚═══╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═════╝ ╚═╝╚═════╝  ╚═════╝ ╚══════╝
+```
+
 # VendorBridge — Procurement & Vendor Management ERP
 
-Procurement and vendor management platform covering vendor onboarding, RFQs, quotations, approvals, purchase orders, invoices, and analytics.
+**A full-stack ERP system to manage vendors, RFQs, quotations, approvals, and purchase orders — end to end.**
 
-**Stack:** FastAPI + PostgreSQL (backend) · React + Vite (frontend)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-336791?style=flat-square&logo=postgresql&logoColor=white)](https://postgresql.org)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Vite](https://img.shields.io/badge/Vite-5.3-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+
+</div>
 
 ---
 
-## Project Structure
+## 📋 Table of Contents
+
+- [Overview](#-overview)
+- [Happy Path Flow](#-happy-path-flow)
+- [Tech Stack](#-tech-stack)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [API Reference](#-api-reference)
+- [User Roles](#-user-roles)
+- [Database Schema](#-database-schema)
+- [Screenshots](#-screenshots)
+- [Known Issues](#-known-issues)
+
+---
+
+## 🚀 Overview
+
+VendorBridge is a **Procurement & Vendor Management ERP** that streamlines the entire procurement lifecycle — from raising a Request for Quotation (RFQ) to generating a Purchase Order (PO) — with role-based access control, approval workflows, and invoice tracking.
+
+### ✨ Core Features
+
+| Feature | Description |
+|---|---|
+| 🔐 **Auth & RBAC** | JWT-based login with 4 roles: Admin, Manager, Procurement Officer, Vendor |
+| 🏢 **Vendor Management** | Register, manage, and categorize vendors |
+| 📋 **RFQ Management** | Create, publish, and close Requests for Quotation |
+| 💰 **Quotation Submission** | Vendors submit itemized quotations against published RFQs |
+| ✅ **Approval Workflow** | Multi-level approval process with manager decision |
+| 📦 **Purchase Orders** | Auto-generate POs from approved quotations with tax calculation |
+| 🧾 **Invoice Tracking** | Generate, email, and mark invoices as paid |
+| 📊 **Dashboard** | Real-time stats, activity logs, and procurement analytics |
+
+---
+
+## 🔄 Happy Path Flow
+
+```
+┌─────────┐     ┌─────────┐     ┌────────────┐     ┌──────────┐     ┌────────┐
+│  LOGIN  │────▶│ CREATE  │────▶│  SUBMIT    │────▶│ APPROVE  │────▶│GENERATE│
+│         │     │   RFQ   │     │ QUOTATION  │     │QUOTATION │     │   PO   │
+└─────────┘     └─────────┘     └────────────┘     └──────────┘     └────────┘
+   User             Procurement      Vendor            Manager         Procurement
+   Auth             Officer          Portal            Review          Officer
+```
+
+**Step-by-step:**
+
+1. **Login** → User authenticates and receives a JWT token
+2. **Create RFQ** → Procurement Officer creates an RFQ with items and assigns vendors
+3. **Publish RFQ** → RFQ status changes from `draft` → `published`
+4. **Submit Quotation** → Invited vendor submits an itemized quotation
+5. **Shortlist** → Procurement Officer shortlists the best quotation
+6. **Request Approval** → Sends quotation for manager approval
+7. **Approve** → Manager approves the quotation
+8. **Generate PO** → Procurement Officer generates a Purchase Order
+9. **Invoice** → Invoice is created, emailed, and marked as paid
+
+---
+
+## 🛠 Tech Stack
+
+### Backend
+| Package | Version | Purpose |
+|---|---|---|
+| `FastAPI` | 0.111.0 | REST API framework |
+| `SQLAlchemy` | 2.0.30 | ORM |
+| `PostgreSQL` | 16+ | Primary database |
+| `psycopg2-binary` | 2.9.9 | PostgreSQL adapter |
+| `python-jose` | 3.3.0 | JWT authentication |
+| `passlib[bcrypt]` | 1.7.4 | Password hashing |
+| `pydantic` | 2.7.1 | Data validation |
+| `reportlab` | 4.2.0 | PDF invoice generation |
+| `slowapi` | 0.1.9 | Rate limiting |
+| `uvicorn` | 0.29.0 | ASGI server |
+
+### Frontend
+| Package | Version | Purpose |
+|---|---|---|
+| `React` | 18.3.1 | UI framework |
+| `Vite` | 5.3.1 | Build tool & dev server |
+| `React Router DOM` | 6.23.1 | Client-side routing |
+| `Axios` | 1.7.2 | HTTP client |
+| `React Hook Form` | 7.52.0 | Form management |
+| `Recharts` | 2.12.7 | Dashboard charts |
+| `Lucide React` | 0.383.0 | Icon library |
+| `React Hot Toast` | 2.4.1 | Toast notifications |
+
+---
+
+## 📁 Project Structure
 
 ```
 VendorBridge-Procurement-Vendor-Management-ERP/
 │
-├── README.md                          # This file — overview, audit, and fix guide
-│
-├── backend/                           # FastAPI REST API
-│   ├── main.py                        # App entry point: CORS, router registration, health checks, create_all tables
-│   ├── requirements.txt               # Python dependencies (FastAPI, SQLAlchemy, Pydantic v2, ReportLab, etc.)
-│   │
+├── backend/
+│   ├── app/
+│   │   ├── routes/
+│   │   │   ├── auth.py          # Login, signup, JWT
+│   │   │   ├── vendors.py       # Vendor CRUD
+│   │   │   ├── rfqs.py          # RFQ management
+│   │   │   ├── quotations.py    # Quotation submission & review
+│   │   │   ├── approvals.py     # Approval workflow, PO, Invoice
+│   │   │   └── dashboard.py     # Stats & activity feed
+│   │   ├── models.py            # SQLAlchemy ORM models
+│   │   ├── schemas.py           # Pydantic request/response schemas
+│   │   ├── config.py            # DB engine, env config
+│   │   └── utils.py             # JWT, hashing, PDF, email helpers
 │   ├── database/
-│   │   └── schema.sql                 # PostgreSQL DDL: enums, tables, indexes, demo seed users/vendor
-│   │
-│   └── app/
-│       ├── config.py                  # Env vars (DB URL, JWT, SMTP), SQLAlchemy engine & get_db dependency
-│       ├── models.py                  # SQLAlchemy ORM models and enums (User, Vendor, RFQ, Quotation, PO, Invoice, …)
-│       ├── schemas.py                 # Pydantic request/response DTOs for all API endpoints
-│       ├── utils.py                   # JWT, password hashing, serial numbers, PDF invoice, email, activity logging
-│       │
-│       └── routes/                    # API route modules (one domain per file)
-│           ├── auth.py                # POST /auth/login, /signup; GET /me, /users; JWT & role guards
-│           ├── vendors.py             # CRUD for vendor master data
-│           ├── rfqs.py                # RFQ create/list/detail/update/close
-│           ├── quotations.py          # Vendor quotation submit/compare/shortlist
-│           ├── approvals.py           # Approvals, purchase orders, invoices, PDF & email
-│           └── dashboard.py           # GET /dashboard/stats and /activity
+│   │   └── schema.sql           # PostgreSQL schema
+│   ├── main.py                  # FastAPI app entry point
+│   ├── requirements.txt
+│   └── .env                     # ← YOU CREATE THIS (see below)
 │
-└── frontend/                          # React SPA (Vite)
-    ├── index.html                     # HTML shell
-    ├── package.json                   # NPM dependencies and scripts
-    ├── vite.config.js                 # Vite dev server and build config
-    │
-    └── src/
-        ├── main.jsx                   # React root, BrowserRouter, toast provider
-        ├── App.jsx                    # Route definitions and layout wrapper (imported by main.jsx)
-        ├── index.css                  # Global styles
-        │
-        ├── api/
-        │   ├── client.js              # Axios instance with JWT interceptor
-        │   ├── authApi.js             # Auth API calls (login, signup, me)
-        │   └── procurementApi.js      # Vendors, RFQs, quotations, approvals, dashboard API calls
-        │
-        ├── context/
-        │   └── AuthContext.jsx        # Auth state, role helpers (canApprove, canCreatePO, …)
-        │
-        ├── hooks/
-        │   └── useApi.js              # Reusable data-fetch hook
-        │
-        ├── utils/
-        │   └── helpers.js             # Formatting and small UI helpers
-        │
-        ├── components/
-        │   ├── common/
-        │   │   └── ProtectedRoute.jsx # Redirect unauthenticated / wrong-role users
-        │   ├── layout/
-        │   │   ├── AppLayout.jsx      # Shell: sidebar + outlet
-        │   │   └── Sidebar.jsx        # Role-aware navigation links
-        │   └── ui/                    # Reusable UI primitives (Button, Card, Table, Modal, Badge, …)
-        │
-        └── pages/                     # Route-level screens
-            ├── Login.jsx              # Login form
-            ├── Signup.jsx             # Registration form
-            ├── Dashboard.jsx          # KPI cards, recent POs/invoices, spending chart
-            ├── Vendors.jsx            # Vendor list and management
-            ├── RFQs.jsx               # RFQ list
-            ├── RFQDetail.jsx          # Single RFQ detail
-            ├── Quotations.jsx         # Quotation list
-            └── QuotationDetail.jsx    # Quotation detail, shortlist, request approval
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── client.js        # Axios instance with interceptors
+│   │   │   ├── authApi.js       # Auth API calls
+│   │   │   └── procurementApi.js# All other API calls
+│   │   ├── components/
+│   │   │   ├── common/          # ProtectedRoute, Navbar
+│   │   │   ├── layout/          # AppLayout, Sidebar
+│   │   │   └── ui/              # Button, Card, Table, Modal, Badge
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx  # Auth state & role helpers
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── RFQs.jsx / RFQDetail.jsx
+│   │   │   ├── Quotations.jsx / QuotationDetail.jsx
+│   │   │   ├── Approvals.jsx
+│   │   │   └── Vendors.jsx
+│   │   ├── App.jsx              # Root routes
+│   │   └── main.jsx             # React entry point
+│   ├── package.json
+│   └── vite.config.js
+│
+└── README.md
 ```
 
 ---
 
-## Backend Audit — Verification & How to Fix
+## ⚡ Getting Started
 
-Each item was checked against the current codebase. **Status** indicates whether the issue exists today.
+> You need **3 terminal windows** open simultaneously.
 
-### Blocking (fix before production)
+### Prerequisites
 
-| # | Issue | Status | Location | How to Solve |
-|---|-------|--------|----------|--------------|
-| 11 Done | `payload.status.upper()` crashes on enum | **Present** | `backend/app/routes/approvals.py:142` | `ApprovalStatus` has no `.upper()`. Use `.value`: `f"APPROVAL_{payload.status.value.upper()}"` |
-| 5 Done | Hardcoded JWT `SECRET_KEY` fallback | **Present** | `backend/app/config.py:10` | Fail fast if missing: `SECRET_KEY: str = os.environ["SECRET_KEY"]` (or validate in startup and raise `RuntimeError`) |
-
-### High severity
-
-| # | Issue | Status | Location | How to Solve |
-|---|-------|--------|----------|--------------|
-| 1 Done | `create_po` uses query params, not JSON body | **Present** | `approvals.py:168–173` | Change signature to `payload: POCreate`, read `payload.quotation_id` and `payload.tax_rate`. Update frontend `procurementApi.js` `createPO` to POST JSON body instead of query params. |
-| 4 Done | JWT `sub` cast can 500 on bad token | **Present** | `backend/app/routes/auth.py:20–23` | Wrap in try/except: `try: user_id = int(payload.get("sub", ""))` except `(TypeError, ValueError): raise HTTPException(401, "Invalid token payload")` |
-| 7 Done | No rate limiting on auth endpoints | **Present** | `auth.py`, `main.py` | Add `slowapi` (or `fastapi-limiter`). Example: `@limiter.limit("10/minute")` on `/auth/login` and `/auth/signup`, keyed by client IP. |
-| 8 Done | Serial number race condition (`COUNT + 1`) | **Present** | `backend/app/utils.py:55–70` | Add PostgreSQL sequences in `schema.sql` (`po_seq`, `inv_seq`, `rfq_seq`). Replace count logic with `SELECT nextval('po_seq')` via `sqlalchemy.text`. |
-| 9 Done | IDOR on `get_po` / `get_invoice` | **Present** | `approvals.py:212–218`, `272–278` | If `current_user.role == UserRole.vendor`, resolve vendor profile and return 403 when `po.vendor_id != vendor.id` (same for invoices). Also apply to PDF download and email endpoints. |
-
-### Medium severity
-
-| # | Issue | Status | Location | How to Solve |
-|---|-------|--------|----------|--------------|
-| 2 Done | `require_roles()` uses string literals | **Present** | `auth.py:29–36`; callers in `approvals.py`, `rfqs.py`, `quotations.py`, `vendors.py` | Change to `require_roles(UserRole.admin, UserRole.procurement_officer)` and compare with enum values consistently. |
-| 6 Done | SMTP errors may leak credentials | **Present** | `backend/app/utils.py:251` | Log only exception type: `logging.error("Email send failed: %s", type(e).__name__)`. Use Python `logging`, not `print`. |
-| 10 Done | Approval auto-assigns first manager | **Present** | `approvals.py:91–98` | Add optional `approver_id: Optional[int]` to `ApprovalCreate` in `schemas.py`. If provided, validate user is active manager/admin; else fall back to current auto-select. |
-| 12 Done | `_load_po` missing `quotation.vendor` join | **Present** | `approvals.py:36–44` | Add `joinedload(PurchaseOrder.quotation).joinedload(Quotation.vendor)` to avoid lazy-load after session close. |
-| 13 Done| `total_price` duplicated (SQL generated + Python `@property`) | **Present** | `schema.sql:118`, `models.py:187–189` | Pick one: (A) map DB column with `Column(Numeric, Computed("quantity * unit_price"))`, or (B) remove generated column from SQL and keep `@property`. |
-| 15 Done | Role checks use `"vendor"` string | **Present** | `rfqs.py:35`, `quotations.py:43`, `approvals.py:159,232` | Replace with `current_user.role == UserRole.vendor`. |
-| — Done | Uninvited vendors can submit quotations | **Present** | `quotations.py:76–81` | After RFQ validation, check `RFQVendor` membership: `db.query(RFQVendor).filter_by(rfq_id=..., vendor_id=...).first()` or 403. |
-| — Done | RFQ always created as `published` (draft unused) | **Present** | `rfqs.py:68` | Either default to `RFQStatus.draft` and add `POST /rfqs/{id}/publish`, or remove `draft` from enum/schema if not needed. |
-| — Done | Email failure returns HTTP 200 | **Present** | `approvals.py:327–328` | On `sent == False`, raise `HTTPException(503, "Email delivery failed")` or return 202 with explicit `"sent": false` and document client handling. |
-
-### Low severity
-
-| # | Issue | Status | Location | How to Solve |
-|---|-------|--------|----------|--------------|
-| 3 Done | Imports inside function bodies | **Present** | `approvals.py:92,158,231`; `dashboard.py:21,71`; `utils.py:56,62,68,77` | Move all imports to top of each file. |
-| 14 Done | Dashboard monthly spending shows oldest 6 months | **Present** | `dashboard.py:41–45` | Filter `PurchaseOrder.created_at >= six_months_ago`, order by year/month **desc**, then `limit(6)`. |
-
-### Not an issue (audit correction)
-
-| # | Issue | Status | Notes |
-|---|-------|--------|-------|
-| — Done | `RFQCreate.vendor_ids` Pydantic v1 `min_length` | **Not present** | Project uses **Pydantic 2.7.1** (`requirements.txt`). `List[int] = Field(..., min_length=1)` is valid v2 syntax and enforces non-empty lists. No change required. |
+- Python 3.11 (not 3.12+)
+- Node.js 18+
+- PostgreSQL 16+
 
 ---
 
-
-
----
-
-## Production Readiness Verdict
-
-| Category | Score | Summary |
-|----------|-------|---------|
-| Architecture | 7/10 | Clean layering; loses points for query-param POST, local imports, auto-manager assignment |
-| Security | 5/10 | JWT structure OK; fallback secret, no auth rate limit, IDOR, missing RFQ-vendor check |
-| Performance | 6/10 | Good `joinedload` usage; serial-number race and broken dashboard date filter |
-| Scalability | 6/10 | Reasonable DB pool; no caching; COUNT-based IDs don't scale under concurrency |
-| Maintainability | 7/10 | Clear module split; string/enum role mixing hurts long-term |
-| Code Quality | 7/10 | Consistent style; approval crash and unused `POCreate` are gaps |
-| API Design | 7/10 | REST-ish and consistent; `create_po` deviation and no pagination |
-
-**Verdict:** Suitable for a controlled hackathon demo. **Not production-ready** until Issues 5, 11, 9, 4, 7, and 8 are resolved.
-
----
-
-## Quick Start
-
-### Backend
+### Terminal 1 — Database Setup
 
 ```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate        # Windows
+# Add PostgreSQL to PATH (Windows)
+set PATH=%PATH%;C:\Program Files\PostgreSQL\18\bin
+
+# Connect to PostgreSQL
+psql -U postgres
+
+# Inside psql — run these:
+CREATE DATABASE vendorbridge;
+\c vendorbridge
+\i 'C:/path/to/project/backend/database/schema.sql'
+\q
+```
+
+---
+
+### Terminal 2 — Python Backend
+
+```bash
+# Navigate to backend
+cd VendorBridge-Procurement-Vendor-Management-ERP/backend
+
+# Create virtual environment with Python 3.11
+"C:\Users\YourName\AppData\Local\Programs\Python\Python311\python.exe" -m venv .venv311
+
+# Activate
+.venv311\Scripts\activate        # Windows
+# source .venv311/bin/activate   # Linux/Mac
+
+# Install dependencies
 pip install -r requirements.txt
 
-# Create .env with SECRET_KEY and DATABASE_URL (no fallback in production)
-psql -U postgres -d vendorbridge -f database/schema.sql
+# Create .env file (see Environment Variables section below)
 
+# Start the server
 uvicorn main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs
+✅ Backend runs at: `http://127.0.0.1:8000`
+📖 Swagger docs at: `http://127.0.0.1:8000/docs`
 
-### Frontend
+---
+
+### Terminal 3 — React Frontend
 
 ```bash
-cd frontend
+# Navigate to frontend
+cd VendorBridge-Procurement-Vendor-Management-ERP/frontend
+
+# Install packages
 npm install
+
+# Start dev server
 npm run dev
 ```
 
-App: http://localhost:5173
+✅ Frontend runs at: `http://localhost:5173`
 
-### Demo credentials (from `schema.sql`)
+---
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@vendorbridge.com | Password@123 |
-| Procurement Officer | officer@vendorbridge.com | Password@123 |
-| Manager | manager@vendorbridge.com | Password@123 |
-| Vendor | vendor@vendorbridge.com | Password@123 |
+## 🔑 Environment Variables
+
+Create a `.env` file inside the `backend/` folder:
+
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/vendorbridge
+SECRET_KEY=supersecretkey123456789
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+FRONTEND_URL=http://localhost:5173
+
+# Optional — for invoice email feature
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your@email.com
+SMTP_PASSWORD=your_app_password
+```
+
+> ⚠️ Never commit `.env` to Git. It's already in `.gitignore`.
+
+---
+
+## 📡 API Reference
+
+| Method | Endpoint | Role | Description |
+|---|---|---|---|
+| `POST` | `/auth/signup` | Public | Register new user |
+| `POST` | `/auth/login` | Public | Login & get JWT token |
+| `GET` | `/auth/me` | Any | Get current user |
+| `GET` | `/vendors` | Any | List all vendors |
+| `POST` | `/vendors` | Admin/Procurement | Create vendor |
+| `GET` | `/rfqs` | Any | List RFQs |
+| `POST` | `/rfqs` | Admin/Procurement | Create RFQ |
+| `POST` | `/rfqs/:id/close` | Admin/Procurement | Close RFQ |
+| `GET` | `/quotations` | Any | List quotations |
+| `POST` | `/quotations` | Vendor | Submit quotation |
+| `POST` | `/quotations/:id/shortlist` | Admin/Procurement | Shortlist quotation |
+| `POST` | `/approvals` | Admin/Procurement | Request approval |
+| `POST` | `/approvals/:id/decide` | Admin/Manager | Approve or reject |
+| `POST` | `/approvals/purchase-orders` | Admin/Procurement | Generate PO |
+| `POST` | `/approvals/invoices` | Admin/Procurement | Create invoice |
+| `GET` | `/dashboard/stats` | Any | Dashboard statistics |
+
+Full interactive docs: `http://127.0.0.1:8000/docs`
+
+---
+
+## 👥 User Roles
+
+| Role | Permissions |
+|---|---|
+| `admin` | Full access to everything |
+| `procurement_officer` | Manage RFQs, vendors, request approvals, generate POs |
+| `manager` | View and decide on approval requests |
+| `vendor` | Submit and manage their own quotations |
+
+---
+
+## 🗄 Database Schema
+
+Core tables and relationships:
+
+```
+users ──────────────────────────────────────────────────┐
+  │                                                      │
+  ├──[created_by]──▶ rfqs ──────────────────────────────┤
+  │                    │                                 │
+  │               rfq_items                              │
+  │                    │                                 │
+vendors ──[rfq_vendors]─┘                               │
+  │                                                      │
+  └──────────▶ quotations ──────────────────────────────┤
+                   │                                     │
+             quotation_items                             │
+                   │                                     │
+               approvals ──[approver_id]────────────────┤
+                   │                                     │
+           purchase_orders ──[created_by]───────────────┤
+                   │                                     │
+               invoices ──[created_by]──────────────────┘
+```
+
+---
+
+## 🚨 Known Issues & Fixes Applied
+
+| Issue | Fix |
+|---|---|
+| `slowapi` missing `request` param on `login` | Added `request: Request` as first param |
+| `total_price` defined as both `Computed` column and `@property` | Removed duplicate `@property` |
+| `create_po` indentation error | Fixed 4-space indent on function def |
+| `quotation_id` undefined in log | Changed to `payload.quotation_id` |
+| Python 3.14 breaks `psycopg2-binary` | Downgraded to Python 3.11 |
+| `.env` parse errors from `echo` command | Recreated with PowerShell `Set-Content` |
+
+---
+
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+<div align="center">
+
+Built with ❤️ for the Hackathon — **VendorBridge ERP**
+
+`FastAPI` · `React` · `PostgreSQL` · `SQLAlchemy` · `Vite`
+
+</div>
