@@ -35,8 +35,6 @@
 - [API Reference](#-api-reference)
 - [User Roles](#-user-roles)
 - [Database Schema](#-database-schema)
-- [Screenshots](#-screenshots)
-- [Known Issues](#-known-issues)
 
 ---
 
